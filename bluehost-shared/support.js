@@ -15,7 +15,8 @@ const translations = {
   'Video and voice are available after you start a help request.':'El audio y video están disponibles después de iniciar una solicitud de ayuda.',
   'Help request assigned.':'Solicitud de ayuda asignada.','Your account does not have this permission.':'Su cuenta no tiene este permiso.',
   'A Shindana employee can join when available.':'Un empleado de Shindana puede unirse cuando esté disponible.',
-  'For calls across different internet connections, Shindana must configure an approved relay service.':'Para llamadas entre distintas conexiones de Internet, Shindana debe configurar un servicio de retransmisión aprobado.'
+  'For calls across different internet connections, Shindana must configure an approved relay service.':'Para llamadas entre distintas conexiones de Internet, Shindana debe configurar un servicio de retransmisión aprobado.',
+  'Conversation':'Conversación','Messages':'Mensajes','messages':'mensajes','Send':'Enviar','Type your message':'Escriba su mensaje','Avoid sending Social Security numbers, policy numbers, medical details, ID images, or payment card information.':'No envíe números de Seguro Social o póliza, datos médicos, imágenes de identificación ni información de tarjetas.','Your support request':'Su solicitud de ayuda','Unassigned':'Sin asignar','Assigned to':'Asignado a','Assign employee':'Asignar empleado','Save assignment':'Guardar asignación','Voice and video':'Voz y video','Chat only':'Solo chat','No eligible employees are available.':'No hay empleados disponibles con acceso.','Select an employee before assigning.':'Seleccione un empleado antes de asignar.','Support employee assigned.':'Empleado de asistencia asignado.','Announcement recipients':'Destinatarios del anuncio','All active employees':'Todo el personal activo','Selected employees':'Personal seleccionado','Choose the employees who should receive this announcement.':'Elija quiénes deben recibir este anuncio.','This announcement will go to all active employees.':'Este anuncio se enviará a todo el personal activo.','Select at least one employee.':'Seleccione al menos un empleado.','Announcement sent to selected employees.':'Anuncio enviado al personal seleccionado.','Waiting for their camera':'Esperando la cámara de la otra persona','Enable sound':'Activar sonido','Voice call connected':'Llamada de voz conectada','Video call connected':'Videollamada conectada','Reconnecting call':'Reconectando la llamada','Call ended':'Llamada finalizada','Microphone is muted':'El micrófono está silenciado','Camera is off':'La cámara está apagada'
 };
 let language = localStorage.getItem('shindana-language') || 'en';
 let csrfToken = '';
@@ -39,30 +40,16 @@ const api = async (route, options = {}) => {
   return value;
 };
 const toast = message => { const node=q('#toast'); if(node){node.textContent=message;node.classList.add('show');setTimeout(()=>node.classList.remove('show'),3200);} };
-function canJoinCall(){return !!person && (person.role === 'admin' || (person.permissions || []).includes('support:video'));}
-function renderMessages(item){return '<div class="support-messages" aria-label="'+esc(tr('Message'))+'">'+(item.messages || []).map(message=>'<article class="support-message"><b>'+esc(message.sender_name || 'Shindana')+'</b><time>'+esc(message.created_at || '')+'</time><p>'+esc(message.body || '')+'</p></article>').join('')+'</div>';}
-function renderCustomer(items){
-  const list=q('#help-list'); if(!list)return;
-  if(!items.length){list.innerHTML='<p class="muted">'+esc(tr('No help requests yet.'))+'</p><p class="muted">'+esc(tr('Video and voice are available after you start a help request.'))+'</p>';return;}
-  list.innerHTML=items.map(item=>{
-    const active=item.active_call;
-    let controls='';
-    if(active){controls='<div class="support-call-controls"><strong>'+esc(active.status==='waiting'?tr('Waiting for Shindana to join'):tr('Call in progress'))+'</strong><button type="button" class="secondary" data-call-resume="'+esc(active.id)+'" data-mode="'+esc(active.mode)+'">'+esc(tr('Open your call'))+'</button><button type="button" class="quiet" data-call-end-id="'+esc(active.id)+'">'+esc(tr('End call'))+'</button></div>';}
-    else controls='<div class="support-call-controls"><button type="button" class="secondary" data-call-start="'+esc(item.id)+'" data-mode="audio">'+esc(tr('Start voice chat'))+'</button><button type="button" class="secondary" data-call-start="'+esc(item.id)+'" data-mode="video">'+esc(tr('Start video chat'))+'</button></div>';
-    return '<article class="item"><b>'+esc(item.subject)+'</b><span>'+esc(item.status)+' · '+esc(item.created_at || '')+'</span>'+renderMessages(item)+(item.status!=='closed'?'<form class="support-chat-form" data-request-id="'+esc(item.id)+'"><label>'+esc(tr('Message'))+'<textarea name="message" maxlength="2000" required></textarea></label><button class="secondary">'+esc(tr('Send message'))+'</button></form>'+controls:'')+'</article>';
-  }).join('');
-}
-function renderStaff(items){
-  const list=q('#support-queue'); if(!list)return;
-  if(!items.length){list.innerHTML='<p class="muted">'+esc(tr('No customer help requests.'))+'</p>';return;}
-  list.innerHTML=items.map(item=>{
-    const call=item.active_call;
-    const assigned=item.assigned_to?'<span>'+esc(tr('Assigned'))+': '+esc(item.assigned_to===person.id?person.name:tr('Another employee'))+'</span>':'';
-    const claim=!item.assigned_to?'<button type="button" class="quiet" data-claim-request="'+esc(item.id)+'">'+esc(tr('Take help request'))+'</button>':'';
-    const join=canJoinCall()&&call&&call.status==='waiting'?'<button type="button" class="secondary" data-call-join="'+esc(call.id)+'" data-request-id="'+esc(item.id)+'">'+esc(tr('Join voice/video call'))+'</button>':'';
-    return '<article class="queue-row"><b>'+esc(item.customer_name || 'Customer')+' · '+esc(item.subject)+'</b><span>'+esc(item.created_at || '')+' · '+esc(item.status)+' · '+esc(item.customer_email || '')+'</span>'+assigned+renderMessages(item)+claim+join+(call&&call.status==='active'?'<span>'+esc(tr('Call in progress'))+'</span>':'')+'<form class="support-chat-form" data-request-id="'+esc(item.id)+'"><label>'+esc(tr('Message'))+'<textarea name="message" maxlength="2000" required></textarea></label><button class="secondary">'+esc(tr('Send message'))+'</button></form></article>';
-  }).join('');
-}
+function formatMessageTime(raw){const value=String(raw||'');if(!value)return '';const date=new Date(value.includes('T')?value:value.replace(' ','T')+'Z');return Number.isNaN(date.valueOf())?value:date.toLocaleString(language==='es'?'es-US':'en-US',{dateStyle:'medium',timeStyle:'short'});}
+function renderMessages(item){const messages=item.messages||[];return '<section class="support-thread" aria-label="'+esc(tr('Conversation'))+'"><div class="support-thread-head"><strong>'+esc(tr('Conversation'))+'</strong><span>'+messages.length+' '+esc(tr('messages'))+'</span></div><div class="support-messages" data-thread-id="'+esc(item.id)+'" role="log" aria-label="'+esc(tr('Messages'))+'" aria-live="polite" aria-relevant="additions text">'+messages.map(message=>'<article class="support-message'+(String(message.sender_id||'')===String(person?.id||'')?' is-mine':'')+'"><div class="support-message-header"><b>'+esc(message.sender_name||'Shindana')+'</b><time>'+esc(formatMessageTime(message.created_at))+'</time></div><p dir="auto">'+esc(message.body||'')+'</p></article>').join('')+'</div></section>';}
+function renderSupportList(list,html){if(!list||list.dataset.renderedMarkup===html)return;const scrolls=new Map([...list.querySelectorAll('.support-messages')].map(thread=>[thread.dataset.threadId,{top:thread.scrollTop,bottom:thread.scrollHeight-thread.clientHeight-thread.scrollTop<24}]));const drafts=new Map([...list.querySelectorAll('.support-chat-form')].map(form=>[form.dataset.requestId,form.elements.message?.value||'']));list.innerHTML=html;list.dataset.renderedMarkup=html;for(const thread of list.querySelectorAll('.support-messages')){const state=scrolls.get(thread.dataset.threadId);thread.scrollTop=state?(state.bottom?thread.scrollHeight:state.top):thread.scrollHeight;}for(const form of list.querySelectorAll('.support-chat-form')){const draft=drafts.get(form.dataset.requestId);if(draft!==undefined)form.elements.message.value=draft;}}
+function supportComposer(item){return '<form class="support-chat-form" data-request-id="'+esc(item.id)+'"><label><span>'+esc(tr('Message'))+'</span><textarea name="message" maxlength="2000" rows="2" aria-label="'+esc(tr('Type your message'))+'" placeholder="'+esc(tr('Type your message'))+'" required></textarea></label><button class="primary" type="submit">'+esc(tr('Send'))+'</button><p class="chat-hint">'+esc(tr('Avoid sending Social Security numbers, policy numbers, medical details, ID images, or payment card information.'))+'</p></form>';}
+function renderCustomer(items){const list=q('#help-list');if(!list)return;if(!items.length){renderSupportList(list,'<p class="muted">'+esc(tr('No help requests yet.'))+'</p><p class="muted">'+esc(tr('Video and voice are available after you start a help request.'))+'</p>');return;}const html=items.map(item=>{const active=item.active_call;let controls='';if(active){controls='<div class="support-call-controls"><span class="support-status">'+esc(active.status==='waiting'?tr('Waiting for Shindana to join'):tr('Call in progress'))+'</span><button type="button" class="secondary" data-call-resume="'+esc(active.id)+'" data-mode="'+esc(active.mode)+'">'+esc(tr('Open your call'))+'</button><button type="button" class="quiet" data-call-end-id="'+esc(active.id)+'">'+esc(tr('End call'))+'</button></div>';}else controls='<div class="support-call-controls"><strong>'+esc(tr('Talk with Shindana'))+'</strong><button type="button" class="secondary" data-call-start="'+esc(item.id)+'" data-mode="audio">'+esc(tr('Start voice chat'))+'</button><button type="button" class="primary" data-call-start="'+esc(item.id)+'" data-mode="video">'+esc(tr('Start video chat'))+'</button></div>';const assigned=item.assigned_name?'<span class="support-assigned">'+esc(tr('Assigned to'))+': '+esc(item.assigned_name)+'</span>':'';return '<article class="item support-request-card"><header class="support-request-heading"><b>'+esc(tr('Your support request'))+': '+esc(item.subject)+'</b><div class="support-request-meta"><span class="support-status">'+esc(tr(item.status))+'</span><time>'+esc(formatMessageTime(item.created_at))+'</time></div></header>'+assigned+renderMessages(item)+(item.status!=='closed'?supportComposer(item)+controls:'')+'</article>';}).join('');renderSupportList(list,html);}
+let supportTeam=[];
+function canJoinCall(){return !!person&&(person.role==='admin'||(person.permissions||[]).includes('support:video'));}
+function hasCallAccess(employee){return employee.role==='admin'||(employee.permissions||[]).includes('support:video');}
+function assignmentControl(item){if(person.role!=='admin')return '';const callWaiting=item.active_call?.status==='waiting';const options=supportTeam.filter(employee=>employee.active&&employee.permissions?.includes('customers:view')&&(!callWaiting||hasCallAccess(employee)));const list=options.map(employee=>'<option value="'+esc(employee.id)+'" '+(employee.id===item.assigned_to?'selected':'')+'>'+esc(employee.name)+' · '+esc(hasCallAccess(employee)?tr('Voice and video'):tr('Chat only'))+'</option>').join('');return '<div class="support-assignment-control"><label>'+esc(tr('Assign employee'))+'<select data-support-assignee="'+esc(item.id)+'"><option value="">'+esc(tr('Unassigned'))+'</option>'+list+'</select></label><button type="button" class="secondary" data-assign-support="'+esc(item.id)+'">'+esc(tr('Save assignment'))+'</button></div>';}
+function renderStaff(items){const list=q('#support-queue');if(!list)return;if(!items.length){renderSupportList(list,'<p class="muted">'+esc(tr('No customer help requests.'))+'</p>');return;}const html=items.map(item=>{const call=item.active_call;const assigned=item.assigned_name?'<span class="support-assigned">'+esc(tr('Assigned to'))+': '+esc(item.assigned_name)+'</span>':'';const claim=!item.assigned_to?'<button type="button" class="quiet" data-claim-request="'+esc(item.id)+'">'+esc(tr('Take help request'))+'</button>':'';const join=canJoinCall()&&call&&call.status==='waiting'?'<button type="button" class="primary" data-call-join="'+esc(call.id)+'" data-request-id="'+esc(item.id)+'">'+esc(tr('Join voice/video call'))+'</button>':'';const callState=call?'<span class="support-status">'+esc(tr(call.status==='waiting'?'Waiting for the customer to join':'Call in progress'))+'</span>':'';return '<article class="queue-row support-request-card"><header class="support-request-heading"><b>'+esc(item.customer_name||'Customer')+' · '+esc(item.subject)+'</b><div class="support-request-meta"><span class="support-status">'+esc(tr(item.status))+'</span><time>'+esc(formatMessageTime(item.created_at))+'</time></div></header><span class="support-request-meta">'+esc(item.customer_email||'')+'</span>'+assigned+renderMessages(item)+assignmentControl(item)+claim+join+callState+supportComposer(item)+'</article>';}).join('');renderSupportList(list,html);}
 async function refreshSupport(){
   if(!person || !q('#workspace') || q('#workspace').hidden)return;
   try{const result=await api('support');const items=result.requests || [];if(person.role==='customer')renderCustomer(items);else{
@@ -77,10 +64,16 @@ async function refreshSupport(){
 function showCall(mode,status){
   const dialog=q('#call-dialog'); if(!dialog)return;
   q('#call-title').textContent=tr(mode==='video'?'Video chat':'Voice chat');
-  q('#call-status').textContent=tr(status);
-  q('#local-video').style.display=mode==='video'?'block':'none';
-  q('#remote-video').style.display=mode==='video'?'block':'none';
+  q('#call-status').textContent=tr(status);q('#call-status').className='call-status';
+  dialog.classList.toggle('mode-audio',mode==='audio');dialog.classList.toggle('mode-video',mode==='video');
+  q('#call-stage').hidden=mode!=='video';q('#call-audio-panel').hidden=mode!=='audio';
+  q('#local-video').style.display=mode==='video'?'block':'none';q('#remote-video').style.display=mode==='video'?'block':'none';
   q('#call-camera').hidden=mode!=='video';
+  q('#call-mute').textContent=tr('Mute microphone');q('#call-mute').setAttribute('aria-pressed','false');
+  q('#call-camera').textContent=tr('Turn camera off');q('#call-camera').setAttribute('aria-pressed','false');
+  q('#call-enable-audio').hidden=true;q('#remote-placeholder').hidden=false;
+  q('#call-audio-name').textContent=tr(callState.role==='customer'?'Shindana support':'Customer');
+  q('#call-audio-caption').textContent=tr(mode==='video'?'Video chat':'Voice call');
   dialog.hidden=false; q('#call-end').focus();
 }
 function cleanupCall(){
@@ -88,9 +81,9 @@ function cleanupCall(){
   if(callState.peer){try{callState.peer.close();}catch{}}
   if(callState.local)for(const track of callState.local.getTracks())track.stop();
   if(callState.remote)for(const track of callState.remote.getTracks())track.stop();
-  q('#local-video').srcObject=null;q('#remote-video').srcObject=null;
+  q('#local-video').srcObject=null;q('#remote-video').srcObject=null;q('#remote-audio').srcObject=null;
   callState={id:null,role:null,mode:null,peer:null,local:null,remote:null,poll:null,answerApplied:false};
-  q('#call-dialog').hidden=true;q('#call-status').textContent=tr('Call ended');
+  q('#call-dialog').hidden=true;q('#call-dialog').classList.remove('mode-audio','mode-video');q('#call-status').textContent=tr('Call ended');q('#call-status').className='call-status';q('#call-enable-audio').hidden=true;
 }
 function waitForIce(peer){
   if(peer.iceGatheringState==='complete')return Promise.resolve();
@@ -104,9 +97,9 @@ function makePeer(mode,stream){
   const peer=new RTCPeerConnection({iceServers});callState.peer=peer;callState.local=stream;callState.remote=new MediaStream();
   stream.getTracks().forEach(track=>peer.addTrack(track,stream));
   q('#local-video').srcObject=stream;q('#local-video').play().catch(()=>{});
-  q('#remote-video').srcObject=callState.remote;
-  peer.ontrack=event=>{(event.streams[0] ? event.streams[0].getTracks() : [event.track]).forEach(track=>{if(!callState.remote.getTracks().some(existing=>existing.id===track.id))callState.remote.addTrack(track);});q('#remote-video').play().catch(()=>{});};
-  peer.onconnectionstatechange=()=>{if(peer.connectionState==='connected')q('#call-status').textContent=tr(mode==='video'?'Video chat':'Voice chat');if(['failed','disconnected'].includes(peer.connectionState))q('#call-status').textContent=tr('Call connection failed. Check microphone access and network settings.');};
+  q('#remote-video').srcObject=callState.remote;q('#remote-video').muted=true;q('#remote-audio').srcObject=callState.remote;
+  peer.ontrack=event=>{(event.streams[0]?event.streams[0].getTracks():[event.track]).forEach(track=>{if(!callState.remote.getTracks().some(existing=>existing.id===track.id))callState.remote.addTrack(track);if(track.kind==='video'){q('#remote-placeholder').hidden=false;track.onunmute=()=>q('#remote-placeholder').hidden=true;track.onmute=()=>q('#remote-placeholder').hidden=false;if(!track.muted)q('#remote-placeholder').hidden=true;}});q('#remote-video').play().catch(()=>{});q('#remote-audio').play().then(()=>{q('#call-enable-audio').hidden=true;}).catch(()=>{q('#call-enable-audio').hidden=false;});};
+  peer.onconnectionstatechange=()=>{const status=q('#call-status');if(peer.connectionState==='connected'){status.textContent=tr(mode==='video'?'Video call connected':'Voice call connected');status.className='call-status connected';}else if(peer.connectionState==='disconnected'||peer.connectionState==='connecting'){status.textContent=tr('Reconnecting call');status.className='call-status';}else if(peer.connectionState==='failed'){status.textContent=tr('Call connection failed. Check microphone access and network settings.');status.className='call-status failed';}};
   showCall(mode,'Your browser will ask to use your microphone and camera.');
   return peer;
 }
@@ -168,18 +161,20 @@ document.addEventListener('click',async event=>{
   const claim=event.target.closest('[data-claim-request]');if(claim){try{await api('support-claim',{method:'POST',data:{requestId:claim.dataset.claimRequest}});await refreshSupport();toast(tr('Help request assigned.'));}catch(error){toast(error.message);}return;}
   const endById=event.target.closest('[data-call-end-id]');if(endById){await endCall(endById.dataset.callEndId);return;}
   if(event.target.id==='call-end'){await endCall();return;}
-  if(event.target.id==='call-mute'&&callState.local){const track=callState.local.getAudioTracks()[0];if(track){track.enabled=!track.enabled;event.target.textContent=tr(track.enabled?'Mute microphone':'Unmute microphone');}return;}
-  if(event.target.id==='call-camera'&&callState.local){const track=callState.local.getVideoTracks()[0];if(track){track.enabled=!track.enabled;event.target.textContent=tr(track.enabled?'Turn camera off':'Turn camera on');}return;}
+  if(event.target.id==='call-mute'&&callState.local){const track=callState.local.getAudioTracks()[0];if(track){track.enabled=!track.enabled;event.target.textContent=tr(track.enabled?'Mute microphone':'Unmute microphone');event.target.setAttribute('aria-pressed',String(!track.enabled));}return;}
+  if(event.target.id==='call-camera'&&callState.local){const track=callState.local.getVideoTracks()[0];if(track){track.enabled=!track.enabled;event.target.textContent=tr(track.enabled?'Turn camera off':'Turn camera on');event.target.setAttribute('aria-pressed',String(!track.enabled));}return;}
+  if(event.target.id==='call-enable-audio'){q('#remote-audio').play().then(()=>{event.target.hidden=true;}).catch(()=>toast(tr('Your browser has blocked audio playback. Use the browser’s site sound controls.')));return;}
+  const assign=event.target.closest('[data-assign-support]');if(assign){const select=q(`[data-support-assignee="${CSS.escape(assign.dataset.assignSupport)}"]`);if(!select?.value){toast(tr('Select an employee before assigning.'));return;}try{await api('support-assign',{method:'POST',data:{requestId:assign.dataset.assignSupport,staffId:select.value}});await refreshSupport();toast(tr('Support employee assigned.'));}catch(error){toast(error.message);}return;}
 });
 document.addEventListener('submit',async event=>{
   const form=event.target.closest('.support-chat-form');if(!form)return;event.preventDefault();
   try{const message=new FormData(form).get('message');await api('support-message',{method:'POST',data:{requestId:form.dataset.requestId,message}});form.reset();await refreshSupport();}catch(error){toast(error.message);}
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!q('#call-dialog').hidden)endCall();});
+document.addEventListener('keydown',event=>{const dialog=q('#call-dialog');if(dialog.hidden)return;if(event.key==='Escape'){event.preventDefault();endCall();return;}if(event.key==='Tab'){const focusable=[...dialog.querySelectorAll('button:not([hidden]):not(:disabled)')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 async function activate(){
   if(person)return;
   try{
-    const [identity,csrf,config]=await Promise.all([api('me'),api('csrf'),api('config')]);person=identity.user;csrfToken=csrf.csrfToken||identity.csrfToken||'';iceServers=Array.isArray(config.iceServers)?config.iceServers:[];
+    const [identity,csrf,config]=await Promise.all([api('me'),api('csrf'),api('config')]);person=identity.user;csrfToken=csrf.csrfToken||identity.csrfToken||'';iceServers=Array.isArray(config.iceServers)?config.iceServers:[];if(person.role==='admin'){try{const team=await api('admin-staff');supportTeam=team.staff||[];}catch{supportTeam=[];}}
     await refreshSupport();pollTimer=setInterval(refreshSupport,5000);
   }catch{person=null;}
 }

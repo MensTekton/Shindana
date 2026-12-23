@@ -229,6 +229,9 @@ input::placeholder, textarea::placeholder { color: #84949d; }
 .qr-box svg { display: block; width: 100%; height: auto; }
 #mfa-form { max-width: 430px; }
 #mfa-form > label { margin: 12px 0; }
+#password-reset-request-form, #password-reset-complete-form { display: grid; max-width: 460px; gap: 12px; margin-top: 16px; }
+#password-reset-request-form[hidden], #password-reset-complete-form[hidden] { display: none; }
+#password-reset-request-form label, #password-reset-complete-form label { display: grid; gap: 7px; color: #29485b; font-size: 13px; font-weight: 700; }
 
 .workspace-head { display: flex; align-items: center; justify-content: space-between; gap: 26px; margin: 5px 0 24px; }
 .workspace-head h1 { margin: 0; color: var(--navy); font-family: inherit; font-size: clamp(30px, 4vw, 43px); font-weight: 700; letter-spacing: -.035em; }

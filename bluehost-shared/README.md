@@ -9,6 +9,7 @@ The Bluehost Shared build leaves identity-document and other restricted-data sub
 ## Available workflows
 
 - Customer registration, password sign-in, authenticator MFA, profile and multi-asset records.
+- Sign-in recovery through a one-use password reset link sent to the account email. Links expire after 30 minutes, are rate-limited, do not reveal whether an account exists, and do not bypass authenticator MFA. The additive `migration-password-reset.sql` must be imported once before enabling this flow. Configure `mail_from` in the private `config.php` to an email sender allowed by the Bluehost account; PHP mail delivery must be confirmed with the mailbox provider.
 - Guided auto intake with one saved record per vehicle and driver. It captures vehicle year/make/model, mileage/use/ownership, garaging ZIP only when different from the saved profile, driving experience, defensive-driving/student status, reported tickets/points/loss counts, prior coverage, and requested coverage preferences. Quote requests link the saved assets instead of asking for their details again.
 - Personal and commercial quote requests, employee review, manual carrier options, and status updates. Carrier and state applications can require more questions; licensed staff must confirm any carrier-specific additions before relying on an intake as complete.
 - Incident reporting and staff escalation status.
@@ -29,7 +30,7 @@ Carrier rating and binding, payment processing, document malware scanning and se
 
 1. Preserve the live database and private `config.php`. Back up both before each update.
 2. Upload application files to the `/public_html/shindana/` document root. Keep `.htaccess` active and never publish `config.php`.
-3. For new support, payment-record, and confirmation-number features, import the additive `schema.sql` into `toddlove_shindana`. The new tables use `CREATE TABLE IF NOT EXISTS`; the migration preserves existing customer data and gives duplicate legacy receipt numbers replacement IDs before it registers all old quote receipts.
+3. For the password reset flow, import `migration-password-reset.sql` into `toddlove_shindana`. For support, payment-record, and confirmation-number features, import the additive `schema.sql`; the new tables use `CREATE TABLE IF NOT EXISTS` and preserve existing customer data.
 4. Keep HTTPS enabled. Sign in with an administrator, then grant `Answer voice/video calls` only to staff who should answer help calls.
 5. If Shindana provisions a coturn-compatible relay, add its TURN URLs, shared secret, and credential lifetime to the private `config.php`. The API creates short-lived browser credentials; the secret remains server-side.
 

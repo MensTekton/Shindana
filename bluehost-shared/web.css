@@ -610,3 +610,111 @@ button, .nav-item, summary { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Aligned header and compact workflow navigation */
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 78px;
+  align-items: center;
+  gap: 24px;
+  padding-block: 9px;
+}
+.brand { min-width: 0; min-height: 54px; align-items: center; }
+.brand img { flex: 0 0 54px; width: 54px; height: 54px; }
+.brand b { display: block; line-height: 1.15; }
+.top-actions { min-height: 50px; align-self: center; }
+.top-actions select, .topbar .quiet { min-height: 46px; }
+.workspace-nav {
+  position: relative;
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  overflow: visible;
+}
+.nav-primary { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.nav-primary .nav-item {
+  width: auto;
+  min-height: 48px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 15px;
+  border-color: transparent;
+  background: transparent;
+  text-align: center;
+}
+.nav-primary .nav-item:hover { transform: none; }
+.nav-primary .nav-item.active { border-color: #dce7eb; background: #edf3f5; color: var(--navy); box-shadow: inset 0 -3px 0 #4cb7b1; }
+.nav-primary .nav-item-label { font-size: 14px; white-space: nowrap; }
+.nav-overflow { position: relative; flex: 0 0 auto; }
+.nav-menu-toggle {
+  display: inline-flex;
+  min-width: 94px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #dce5e9;
+  border-radius: 12px;
+  background: #fff;
+  color: #264657;
+  font-size: 14px;
+  font-weight: 750;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.nav-menu-toggle:hover, .nav-menu-toggle[aria-expanded="true"] { border-color: #a9c3c9; background: #f1f7f7; box-shadow: 0 4px 12px rgba(16, 43, 61, .07); }
+.nav-menu-toggle.has-active { border-color: #95b9be; color: var(--navy); }
+.nav-menu-toggle.has-active::after { width: 7px; height: 7px; margin-left: -5px; border-radius: 50%; background: #309b91; content: ""; }
+.hamburger-icon { display: grid; width: 18px; height: 14px; align-content: space-between; }
+.hamburger-icon i { display: block; width: 100%; height: 2px; border-radius: 2px; background: currentColor; }
+.nav-overflow-panel {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 12;
+  display: grid;
+  width: min(390px, calc(100vw - 48px));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #d6e1e6;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(16, 43, 61, .18);
+}
+.nav-overflow-panel[hidden] { display: none !important; }
+.nav-overflow-panel .nav-item {
+  min-height: 50px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 13px;
+  border-color: #e3eaed;
+  text-align: left;
+}
+.nav-overflow-panel .nav-item.active { border-color: #9abfc1; background: #edf6f5; color: var(--navy); box-shadow: inset 3px 0 #3b9e98; }
+.nav-overflow-panel .nav-item-label { font-size: 14px; }
+@media (max-width: 700px) {
+  .topbar { min-height: 68px; gap: 12px; }
+  .brand { min-height: 46px; gap: 9px; }
+  .brand img { flex-basis: 44px; width: 44px; height: 44px; }
+  .top-actions { gap: 8px; }
+  .workspace-nav { min-height: 68px; gap: 8px; padding: 8px; }
+  .nav-primary { gap: 3px; }
+  .nav-primary .nav-item { min-height: 46px; padding-inline: 11px; }
+  .nav-menu-toggle { min-width: 82px; min-height: 46px; gap: 8px; padding-inline: 10px; }
+  .nav-overflow-panel { width: min(340px, calc(100vw - 36px)); grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+  .topbar { gap: 7px; padding-inline: 11px; }
+  .brand { gap: 7px; }
+  .brand img { flex-basis: 40px; width: 40px; height: 40px; }
+  .brand b { font-size: 18px; }
+  .top-actions { gap: 5px; }
+  .top-actions select { min-width: 82px; padding-inline: 7px; }
+  .topbar .quiet { padding-inline: 9px; }
+}

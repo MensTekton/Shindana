@@ -346,6 +346,24 @@ input::placeholder, textarea::placeholder { color: #84949d; }
 .call-control:hover { border-color: #9ab9bf; background: #edf5f5; }
 .screen-share-hint { margin: -4px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .call-privacy { max-width: 760px; margin: 10px auto 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+.remote-control-panel { display: grid; justify-items: center; gap: 8px; margin: 8px auto 0; padding: 12px; border: 1px solid #d9e5e8; border-radius: 13px; background: #f6f9fa; text-align: center; }
+.remote-control-panel[hidden], .remote-control-consent[hidden] { display: none; }
+.remote-control-consent { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.remote-control-consent p { flex: 0 0 100%; margin: 0 0 4px; color: #264653; font-size: 13px; line-height: 1.45; }
+.remote-control-status { min-height: 1.25em; margin: 0; color: #245e61; font-size: 12px; font-weight: 750; }
+.remote-control-scope { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.call-dialog.mode-screen.control-active { display: block; padding: 0; background: transparent; backdrop-filter: none; pointer-events: none; }
+.call-dialog.mode-screen.control-active .call-window { position: fixed; right: 14px; bottom: 14px; width: min(390px, calc(100vw - 28px)); max-height: min(48vh, 390px); overflow: auto; padding: 12px; border-radius: 15px; pointer-events: auto; }
+.call-dialog.mode-screen.control-active .call-header { gap: 8px; padding-bottom: 8px; }
+.call-dialog.mode-screen.control-active .call-header h2 { font-size: 17px; }
+.call-dialog.mode-screen.control-active .call-eyebrow { font-size: 8px; }
+.call-dialog.mode-screen.control-active .call-status { font-size: 11px; }
+.call-dialog.mode-screen.control-active .call-hangup { min-height: 38px; padding: 0 10px; }
+.call-dialog.mode-screen.control-active .call-stage, .call-dialog.mode-screen.control-active .call-privacy { display: none; }
+.call-dialog.mode-screen.control-active .call-actions { gap: 5px; padding: 6px 0 2px; }
+.call-dialog.mode-screen.control-active .call-control, .call-dialog.mode-screen.control-active .remote-control-panel button { min-height: 38px; padding: 0 10px; font-size: 12px; }
+.call-dialog.mode-screen.control-active .remote-control-panel { margin-top: 4px; padding: 8px; }
+.call-dialog.mode-screen.control-active .remote-control-scope { font-size: 10px; }
 .support-request-card { gap: 11px; padding: 18px; border-color: #dce5e9; box-shadow: 0 4px 14px #102b3d08; }
 .support-request-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .support-request-heading b { color: var(--navy); font-size: 17px; }

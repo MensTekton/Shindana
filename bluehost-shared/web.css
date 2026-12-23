@@ -315,6 +315,8 @@ input::placeholder, textarea::placeholder { color: #84949d; }
 .setup small { color: var(--muted); }
 
 .call-dialog { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(7, 20, 30, .86); backdrop-filter: blur(7px); }
+.mode-screen .call-remote video { object-fit: contain; }
+.mode-screen .call-remote { background: #0b1720; }
 .call-window { width: min(1040px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: clamp(19px, 3vw, 30px); border: 1px solid #dce5e9; border-radius: 22px; background: #fff; box-shadow: 0 24px 90px #0007; }
 .call-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 17px; border-bottom: 1px solid #edf1f3; }
 .call-header h2 { margin: 0 0 5px; color: var(--navy); font-size: clamp(22px, 3vw, 29px); }
@@ -342,6 +344,7 @@ input::placeholder, textarea::placeholder { color: #84949d; }
 .call-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 10px 0 6px; }
 .call-control { min-height: 46px; padding: 0 17px; border: 1px solid #d7e1e5; border-radius: 11px; background: #f6f9fa; color: #233f4f; font-weight: 700; }
 .call-control:hover { border-color: #9ab9bf; background: #edf5f5; }
+.screen-share-hint { margin: -4px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .call-privacy { max-width: 760px; margin: 10px auto 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
 .support-request-card { gap: 11px; padding: 18px; border-color: #dce5e9; box-shadow: 0 4px 14px #102b3d08; }
 .support-request-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -424,7 +427,7 @@ input::placeholder, textarea::placeholder { color: #84949d; }
   .list-row time { display: block; float: none; margin-top: 3px; }
   .footer-note { margin-top: 32px; padding: 0 5px; }
   .call-dialog { padding: 0; }
-  .call-window { width: 100%; max-height: 100dvh; min-height: 100dvh; padding: 17px; border: 0; border-radius: 0; }
+.call-window { width: 100%; max-height: 100dvh; min-height: 100dvh; padding: 17px; border: 0; border-radius: 0; }
   .call-remote { min-height: 240px; aspect-ratio: 4 / 3; }
   .call-remote video { min-height: 240px; }
   .call-local { right: 10px; bottom: 10px; width: 34%; }

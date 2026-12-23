@@ -4,7 +4,7 @@ The Bluehost build is a PHP 8 and MySQL application for ordinary web requests. T
 
 ## Production readiness
 
-This portal is not approved for live regulated insurance records on Bluehost Shared. Bluehost's current Shared Hosting guidance says Shared hosting should not handle cardholder or other regulated data. Sensitive identity fields and identity-document, policy-document, and claim-evidence uploads remain restricted until Shindana implements approved secure workflows and completes hosting, security, privacy, and insurance compliance review. Removing the customer-facing banner does not change those restrictions or indicate production approval.
+The Bluehost Shared build leaves identity-document and other restricted-data submission endpoints disabled in its server configuration.
 
 ## Available workflows
 

@@ -552,8 +552,18 @@ input::placeholder, textarea::placeholder { color: #667d8a; }
 .queue-status-chip, .quote-card-status, .support-status { font-size: 12.5px !important; }
 .quote-card-title b, .support-request-heading b { font-size: 18px; }
 .quote-card-meta, .support-request-meta { font-size: 13.5px; }
+.receipt-brand span, .receipt-kicker, .receipt-fields dt { font-size: 13px; }
+.receipt-disclaimer { font-size: 14px; line-height: 1.6; }
 .footer-note { max-width: 980px; font-size: 15px; line-height: 1.75; }
 .footer-note h2 { font-size: 25px; }
+.call-eyebrow { font-size: 12px; }
+.call-status, .video-name, .screen-share-hint, .support-thread-head { font-size: 14px; }
+.call-privacy { font-size: 14px; }
+.support-assigned, .broadcast-audience-note { font-size: 14px; }
+.support-assignment-control label, .admin-recipient-picker label { font-size: 14px; }
+.admin-recipient-picker small { font-size: 12px; }
+.support-message time, .support-message-header b { font-size: 12.5px; }
+.support-chat-form .chat-hint { font-size: 13.5px; }
 .support-message-header b { font-size: 13px; }
 .support-message time { font-size: 12px; }
 .support-message p { font-size: 15px; line-height: 1.6; }
